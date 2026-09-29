@@ -1,0 +1,8 @@
+---
+- name: Restore use-vhost-role.yml
+  host: all
+  task:
+    - name: Restore task
+      ansible.builtin.include_role:
+        name: rollbacksvc
+

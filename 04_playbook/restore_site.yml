@@ -1,0 +1,28 @@
+---
+- name: Restore site.yml
+  hosts: all
+  become: true
+
+  tasks:
+    - name: 1) 방화벽 HTTP 서비스 제거
+      ansible.posix.firewalld:
+        service: http
+        state: disabled
+        permanent: true
+        immediate: true
+
+    - name: 2) 웹서비스 중지
+      ansible.builtin.service:
+        name: httpd
+        state: stopped
+        enabled: false
+
+    - name: 3) index.html 파일 제거
+      ansible.builtin.file:
+        path: /var/www/html/index.html
+        state: absent
+
+    - name: 4) httpd 패키지 삭제
+      ansible.builtin.dnf:
+        name: httpd
+        state: absent

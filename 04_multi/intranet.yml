@@ -1,0 +1,76 @@
+---
+#################
+# 1. 웹 서버 설정 - web1
+# * 1) 패키지 설치
+# * 2) 서비스 설정
+# * 3) 서비스 기동
+# * 4) 방화벽 등록
+#
+# 2. 웹 확인 - localhost -> web1
+# * 1) 웹 요청
+#################
+
+#
+# 1. 웹 서버 설정 - web1
+#
+- name: 1. 웹 서버 설정 - web1.example.com
+  hosts: webservers
+  tasks:
+
+    # * 1) 패키지 설치 - dnf(httpd)
+    - name: 1) 패키지 설치 - dnf(httpd, firewalld)
+      ansible.builtin.dnf:
+        name:
+          - httpd
+          - firewalld
+        state: present
+
+    # * 2) 서비스 설정 - copy(/var/www/html/index.html)
+    - name: 2) 서비스 설정
+      ansible.builtin.copy:
+        src: files/index.html
+        dest: /var/www/html/index.html
+        mode: '0644'
+
+    # * 3) 서비스 기동 - httpd
+    - name: 3) 서비스 기동 - httpd
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
+
+    # * 3) 서비스 기동 - firewalld
+    - name: 3) 서비스 기동 - firewalld
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    # * 4) 방화벽 등록
+    - name: 4) 방화벽 등록
+      ansible.posix.firewalld:
+        service: http
+        state: enabled
+        permanent: true
+        immediate: true
+
+
+# 웹 요청
+
+# 1) 웹 요청 url(http://web1.example.com)
+#   #curl http://web1.example.com
+- name: 2. 웹 확인
+  hosts: localhost
+  hosts: localhost
+  become: false
+  tasks:
+    - name: 1) 웹 요청 - http://web1.example.com
+      ansible.builtin.uri:
+        url: httpd://web1.example.com
+        return_conctent: true
+      register: html
+
+    - name: 1) 웹 응답
+      ansible.builtin.debug:
+        var: html.content
+

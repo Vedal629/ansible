@@ -1,0 +1,14 @@
+---
+collections: ❶
+  - name: community.crypto ❷
+
+  - name: ansible.posix
+    version: 1.2.0 ❸
+
+  - name: /tmp/community-dns-1.2.0.tar.gz ❹
+
+  - name: http://www.example.com/redhat-insights-1.0.5.tar.gz ❺
+
+  - name: git+https://github.com/ansible-collections/community.general.git ❻
+    version: main
+
